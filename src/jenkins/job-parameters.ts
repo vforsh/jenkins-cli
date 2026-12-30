@@ -30,9 +30,9 @@ function normalizeJobParameterDefinition(definition: JobParameterDefinitionApi):
 	return {
 		name: definition.name,
 		type: normalizeParameterType(definition.type ?? definition._class),
-		...(defaultValue !== undefined ? { defaultValue } : {}),
-		...(choices.length > 0 ? { choices } : {}),
-		...(description ? { description } : {}),
+		defaultValue,
+		choices: choices.length > 0 ? choices : undefined,
+		description,
 	};
 }
 

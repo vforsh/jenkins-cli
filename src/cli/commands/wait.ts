@@ -1,7 +1,9 @@
 import type { Command } from "commander";
 import { loadRuntime } from "../context.ts";
 import { emitData } from "../io.ts";
+import { includesForFields } from "../fields.ts";
 import { withBuildNumber } from "../../jenkins/ref.ts";
+import { withinWait } from "../../jenkins/timing.ts";
 import { checkResult, refSummary, waitFlags, waitOptions, type WaitFlags } from "../build-options.ts";
 
 export function registerWaitCommand(program: Command): void {
@@ -13,7 +15,11 @@ export function registerWaitCommand(program: Command): void {
 			.argument("[number]", "build number, when <ref> is a job"),
 	).action(async (ref: string, number: string | undefined, options: WaitFlags) => {
 		const runtime = await loadRuntime(program);
-		const data = await runtime.client.waitForRef(withBuildNumber(ref, number), waitOptions(options, runtime.ctx));
+		const include = includesForFields(runtime.ctx.fields);
+		const timing = waitOptions(options, runtime.ctx);
+		const client = runtime.client.withDeadline(Date.now() + timing.waitTimeoutMs!);
+		let data = await client.waitForRef(withBuildNumber(ref, number), timing);
+		if (include.length) data = await withinWait(client.getBuild(data.ref, { include }), data.ref, data);
 		checkResult(data, options.check);
 		emitData(runtime.ctx, { data, human: refSummary(data) }, [data.url ?? data.ref]);
 	});

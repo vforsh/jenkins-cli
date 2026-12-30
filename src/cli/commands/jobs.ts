@@ -1,5 +1,6 @@
 import type { Command } from "commander";
 import { loadRuntime } from "../context.ts";
+import { requestsField } from "../fields.ts";
 import { emitData } from "../io.ts";
 import type { JobParameterDefinition, NormalizedJobInfo } from "../../jenkins/types.ts";
 
@@ -32,7 +33,10 @@ export function registerJobsCommand(program: Command): void {
 		.option("--parameters", "include parameter definitions")
 		.action(async (job: string, options: { parameters?: boolean }) => {
 			const runtime = await loadRuntime(program);
-			const includeParameters = options.parameters ?? false;
+			const includeParameters =
+				options.parameters ||
+				requestsField(runtime.ctx.fields, "parameters") ||
+				requestsField(runtime.ctx.fields, "parameterDefinitions");
 			const data = await runtime.client.getJobInfo(job, {
 				includeParameters,
 			});

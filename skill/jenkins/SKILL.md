@@ -8,7 +8,10 @@ description: Inspect, trigger and watch Jenkins builds by commit; read bounded l
 Prefer `--json`. Every response is `{ "ok": true, "data": ... }` or
 `{ "ok": false, "error": { "code", "message", "exitCode", "hint"? } }`.
 Read fields under `data`, never at the envelope root. `--fields` selects fields
-inside `data`; it preserves the envelope and maps over arrays.
+inside `data`; it preserves the envelope and maps over arrays. Requesting `scm`,
+`stages` or `related` fetches that section; unknown fields are named on stderr.
+`--data-only` prints `data` without the envelope; failures keep the envelope, so
+check the exit code. Unknown flags mean an old CLI: see `jenkins --version`.
 
 ## After pushing: wait for the exact commit
 
@@ -70,8 +73,7 @@ exact build ref, or the same watch selectors; **do not trigger again**.
 ```bash
 jenkins build info 'team/app#123' --include scm,related,stages \
   --downstream-job team/dev-deploy --json
-jenkins build info 'team/app#123' --include scm \
-  --fields ref,result,scm.revisions --json
+jenkins build info 'team/app#123' --fields ref,result,scm.revisions --json
 ```
 
 - `scm.available`, `scm.revisions[]`: SHA, repository URL when exposed, branches,
@@ -125,7 +127,7 @@ chunks. This prevents a failed follow from skipping unseen output.
 ## Trigger only when a new build is needed
 
 ```bash
-jenkins jobs info "$JOB" --parameters --json
+jenkins jobs info "$JOB" --parameters --json   # data.parameters[]
 jenkins build trigger "$JOB" --param BUILD_ENV=staging \
   --wait --wait-timeout 20m --check --progress --json
 # Alternative parameter input:

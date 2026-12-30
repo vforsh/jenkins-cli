@@ -49,7 +49,10 @@ export function registerBuildCommand(program: Command): void {
 			options: { include?: BuildInclude[]; downstreamJob?: string[]; relatedLimit?: number; check?: boolean },
 		) => {
 			const runtime = await loadRuntime(program);
-			const data = await runtime.client.inspectRef(withBuildNumber(ref, number), infoOptions(options));
+			const data = await runtime.client.inspectRef(
+				withBuildNumber(ref, number),
+				infoOptions(options, runtime.ctx),
+			);
 			checkResult(data, options.check);
 			emitData(runtime.ctx, { data, human: refSummary(data) }, [data.url ?? data.ref]);
 		},

@@ -23,6 +23,7 @@ export function buildProgram(): Command {
 		.version(pkg.version ?? "0.0.0")
 		.option("--json", "machine-readable JSON output")
 		.option("--fields <paths>", "select data fields in JSON, e.g. number,result,scm.revisions")
+		.option("--data-only", "with --json, print data without the { ok, data } envelope; errors keep it")
 		.option("--plain", "stable line-based output")
 		.option("-q, --quiet", "suppress non-essential stderr output")
 		.option("-v, --verbose", "verbose diagnostics to stderr")
@@ -42,6 +43,7 @@ export function buildProgram(): Command {
 			const options = command.optsWithGlobals();
 			toCliContext(options);
 			if (options.fields && !options.json) throw new CliError("--fields requires --json", 2);
+			if (options.dataOnly && !options.json) throw new CliError("--data-only requires --json", 2);
 			if (options.timeout !== undefined && options.requestTimeout !== undefined)
 				throw new CliError("Use only one of --timeout or --request-timeout", 2);
 			if (options.json && options.plain) {

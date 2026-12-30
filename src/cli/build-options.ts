@@ -1,5 +1,6 @@
 import type { Command } from "commander";
 import { CliError, ExitCode } from "./errors.ts";
+import { includesForFields } from "./fields.ts";
 import { duration, integer } from "./values.ts";
 import { createWaitProgressReporter } from "./wait-progress.ts";
 import type { CliContext } from "./types.ts";
@@ -55,12 +56,11 @@ export function includeFlags(command: Command): Command {
 		);
 }
 
-export function infoOptions(options: {
-	include?: BuildInclude[];
-	downstreamJob?: string[];
-	relatedLimit?: number;
-}): BuildInfoOptions {
-	const include = options.include ?? [];
+export function infoOptions(
+	options: { include?: BuildInclude[]; downstreamJob?: string[]; relatedLimit?: number },
+	ctx: CliContext,
+): BuildInfoOptions {
+	const include = includesForFields(ctx.fields, options.include);
 	return {
 		include: options.downstreamJob?.length ? [...new Set<BuildInclude>([...include, "related"])] : include,
 		downstreamJobs: options.downstreamJob,

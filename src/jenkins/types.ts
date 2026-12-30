@@ -58,6 +58,8 @@ export type NormalizedJobInfo = NormalizedJob & {
 	lastCompletedBuild?: unknown;
 	healthReport?: unknown;
 	parameterDefinitions?: JobParameterDefinition[];
+	/** Same list as parameterDefinitions, under the name used by build info. */
+	parameters?: JobParameterDefinition[];
 };
 
 export type BuildApiSummary = {
@@ -73,6 +75,9 @@ export type BuildApiSummary = {
 };
 
 export type NormalizedBuildSummary = {
+	ref: string;
+	state: "running" | "finished";
+	complete: boolean;
 	jobPath?: string;
 	number?: number;
 	url?: string;
@@ -134,9 +139,6 @@ export type NormalizedBuildArtifact = {
 };
 
 export type NormalizedBuildInfo = NormalizedBuildSummary & {
-	ref: string;
-	state: "running" | "finished";
-	complete: boolean;
 	scm?: ScmInfo;
 	related?: RelatedBuilds;
 	stages?: { available: boolean; reason?: string; items: PipelineStage[] };

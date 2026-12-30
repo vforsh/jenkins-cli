@@ -48,6 +48,7 @@ export function normalizeScm(build: BuildApiInfo): ScmInfo {
 		if (sha && !revisions.some((r) => r.sha === sha)) {
 			revisions.push({
 				sha,
+				repository: undefined,
 				branches: action.revision?.head?.name ? [action.revision.head.name] : [],
 				source: "scm",
 			});

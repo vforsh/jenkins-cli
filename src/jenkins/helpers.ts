@@ -34,7 +34,12 @@ export function normalizeJob(job: JobApiSummary): NormalizedJob {
 }
 
 export function normalizeBuild(build: BuildApiSummary, jobPath?: string): NormalizedBuildSummary {
+	const complete = !build.building && build.result != null;
 	return {
+		ref:
+			jobPath && build.number !== undefined ? `${jobPath}#${build.number}` : (build.url ?? "unknown-build"),
+		state: complete ? "finished" : "running",
+		complete,
 		jobPath,
 		number: build.number,
 		url: build.url,
@@ -56,10 +61,6 @@ export function normalizeBuildInfo(build: BuildApiInfo, jobPath?: string): Norma
 
 	return {
 		...normalizeBuild(build, jobPath),
-		ref:
-			jobPath && build.number !== undefined ? `${jobPath}#${build.number}` : (build.url ?? "unknown-build"),
-		state: build.building || build.result == null ? "running" : "finished",
-		complete: !build.building && build.result != null,
 		description: build.description,
 		estimatedDuration: build.estimatedDuration,
 		builtOn: build.builtOn,

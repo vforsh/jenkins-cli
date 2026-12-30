@@ -9,6 +9,7 @@ export type GlobalOptions = {
 	timeout?: number | string;
 	requestTimeout?: number;
 	fields?: string;
+	dataOnly?: boolean;
 	retries?: number | string;
 };
 
@@ -22,6 +23,7 @@ export type CliContext = {
 	region?: string;
 	timeoutMs?: number;
 	fields?: string[];
+	dataOnly: boolean;
 	retries?: number;
 };
 

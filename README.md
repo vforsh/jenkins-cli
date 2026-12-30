@@ -141,8 +141,7 @@ jenkins jobs info team/app --parameters --json
 jenkins build ls team/app --limit 5 --json
 jenkins build info 'team/app#123' --include scm,related,stages \
   --downstream-job team/dev-deploy --json
-jenkins build info 'team/app#123' --include scm \
-  --fields ref,result,scm.revisions.sha --json
+jenkins build info 'team/app#123' --fields ref,result,scm.revisions.sha --json
 jenkins result 'team/app#123' --check --json
 ```
 
@@ -250,7 +249,11 @@ output. `--json` always emits one envelope, including usage failures:
 Use `error.code`, not message text. `WAIT_TIMEOUT` includes resumable context
 in `error.details` where available. `--fields ref,result,scm.revisions` projects
 inside `data`, preserves the envelope, and applies to each array element.
-Missing fields are omitted. `--fields` requires `--json`.
+Requesting `scm`, `stages` or `related` in build info/result/wait fetches that
+section. Unknown fields are omitted and named on stderr. `--fields` requires `--json`.
+
+`--data-only` prints `data` without the envelope. Failures still print the error
+envelope with a nonzero exit code. It requires `--json`.
 
 `--check` on info/result/wait/watch/trigger-with-wait exits 9 unless the build
 has completed with SUCCESS. A completed failed build keeps `ok: true` because

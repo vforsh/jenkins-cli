@@ -1,5 +1,6 @@
 import pc from "picocolors";
 import { CliError, ExitCode } from "./errors.ts";
+import { availableFields, unknownFields } from "./fields.ts";
 import type { CliContext, GlobalOptions } from "./types.ts";
 
 type EmitPayload = {
@@ -20,19 +21,16 @@ export function toCliContext(raw: GlobalOptions = {}): CliContext {
 		region: typeof raw.region === "string" ? raw.region : undefined,
 		timeoutMs: raw.requestTimeout ?? normalizeNumber(raw.timeout),
 		fields: parseFields(raw.fields),
+		dataOnly: raw.dataOnly ?? false,
 		retries: normalizeNumber(raw.retries),
 	};
 }
 
 export function emitData(ctx: CliContext, payload: EmitPayload, plainLines: string[] = []): void {
 	if (ctx.json) {
-		writeStdout(
-			JSON.stringify(
-				{ ok: true, data: ctx.fields ? projectFields(payload.data, ctx.fields) : payload.data },
-				null,
-				2,
-			),
-		);
+		if (ctx.fields) warnUnknownFields(ctx, payload.data, ctx.fields);
+		const data = ctx.fields ? projectFields(payload.data, ctx.fields) : payload.data;
+		writeStdout(JSON.stringify(ctx.dataOnly ? data : { ok: true, data }, null, 2));
 		return;
 	}
 
@@ -48,6 +46,12 @@ export function emitData(ctx: CliContext, payload: EmitPayload, plainLines: stri
 	}
 
 	writeStdout(JSON.stringify(payload.data, null, 2));
+}
+
+function warnUnknownFields(ctx: CliContext, data: unknown, fields: string[]): void {
+	const unknown = unknownFields(data, fields);
+	if (unknown.length)
+		status(ctx, `Unknown --fields: ${unknown.join(", ")}. Available: ${availableFields(data).join(", ")}`);
 }
 
 export function printStdout(text: string): void {

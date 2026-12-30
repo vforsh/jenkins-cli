@@ -117,6 +117,7 @@ export class JenkinsClient {
 			property?: JobApiProperty[];
 		};
 
+		const parameters = includeParameters ? normalizeJobParameterDefinitions(data.property) : undefined;
 		return {
 			jobPath,
 			name: data.name,
@@ -130,7 +131,7 @@ export class JenkinsClient {
 			lastSuccessfulBuild: data.lastSuccessfulBuild,
 			lastCompletedBuild: data.lastCompletedBuild,
 			healthReport: data.healthReport,
-			...(includeParameters ? { parameterDefinitions: normalizeJobParameterDefinitions(data.property) } : {}),
+			...(includeParameters ? { parameterDefinitions: parameters, parameters } : {}),
 		};
 	}
 
@@ -239,6 +240,7 @@ export class JenkinsClient {
 			};
 			return {
 				available: true,
+				reason: undefined,
 				items: (data.stages ?? []).map((stage) => ({
 					id: stage.id,
 					name: stage.name,
