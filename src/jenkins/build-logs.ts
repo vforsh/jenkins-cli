@@ -2,6 +2,7 @@ import { CliError, ExitCode } from "../cli/errors.ts";
 import type { JenkinsClient } from "./client.ts";
 import { waitForExecutable } from "./build-wait.ts";
 import { deadlineFor, pause, waitTimeout, withinWait } from "./timing.ts";
+import { cleanLogText, compileGrep, filterLines, onlyMatches } from "./log-text.ts";
 import type { LogOptions, LogResult } from "./types.ts";
 
 type Cursor = { version: 1; url: string; start: number };
@@ -36,12 +37,11 @@ export async function readBuildLog(
 		throw new CliError("Use only one of --cursor or --start", ExitCode.BadArgs);
 	if (options.grep === undefined && options.context !== undefined)
 		throw new CliError("--context requires --grep", ExitCode.BadArgs);
-	let pattern: RegExp | undefined;
-	try {
-		pattern = options.grep === undefined ? undefined : new RegExp(options.grep, "u");
-	} catch {
-		throw new CliError("--grep must be a valid regular expression", ExitCode.BadArgs);
-	}
+	if (options.grep === undefined && (options.ignoreCase || options.onlyMatching))
+		throw new CliError("--ignore-case and --only-matching require --grep", ExitCode.BadArgs);
+	if (options.onlyMatching && options.context !== undefined)
+		throw new CliError("Use only one of --only-matching or --context", ExitCode.BadArgs);
+	const pattern = options.grep === undefined ? undefined : compileGrep(options.grep, options.ignoreCase);
 	const cursor = options.cursor ? decodeCursor(options.cursor) : undefined;
 	const build = await waitForExecutable(client, input, options);
 	if (!build.url) throw new CliError(`No build URL for ${input}`, ExitCode.ApiError);
@@ -76,9 +76,11 @@ export async function readBuildLog(
 		}
 		start = Number(next);
 		complete = page.headers.get("x-more-data") !== "true";
-		if (streaming) options.onChunk?.(page.text);
+		// Jenkins serves whole lines, so notes and escape sequences never span two pages.
+		const pageText = options.raw ? page.text : cleanLogText(page.text);
+		if (streaming) options.onChunk?.(pageText);
 		else {
-			text += page.text;
+			text += pageText;
 			// Filtering and tail selection operate on complete lines before the final byte cap.
 			// Retain at most 4 MiB during follow; this also avoids accumulating the entire build in memory.
 			if (options.follow && Buffer.byteLength(text) > 4 * 1024 * 1024) {
@@ -92,7 +94,10 @@ export async function readBuildLog(
 	if (!fetched || (options.follow && !complete && Date.now() >= deadline)) {
 		throw waitTimeout(build.ref, timeoutDetails());
 	}
-	if (pattern) text = filterLines(text, pattern, options.context ?? 0);
+	if (pattern)
+		text = options.onlyMatching
+			? onlyMatches(text, pattern)
+			: filterLines(text, pattern, options.context ?? 0);
 	if (options.tail !== undefined) {
 		const lines = text.replace(/\n$/u, "").split("\n");
 		if (lines.length > options.tail) {
@@ -113,19 +118,6 @@ export async function readBuildLog(
 		filtered: Boolean(pattern) || options.tail !== undefined,
 		ref: build.ref,
 	};
-}
-
-function filterLines(text: string, pattern: RegExp, context: number): string {
-	const lines = text.replace(/\n$/u, "").split("\n");
-	const keep = new Set<number>();
-	for (let i = 0; i < lines.length; i++) {
-		if (pattern.test(lines[i]!))
-			for (let j = Math.max(0, i - context); j <= Math.min(lines.length - 1, i + context); j++) keep.add(j);
-	}
-	return [...keep]
-		.sort((a, b) => a - b)
-		.map((i) => lines[i])
-		.join("\n");
 }
 
 function utf8Tail(text: string, maxBytes: number): string {

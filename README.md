@@ -191,7 +191,9 @@ jenkins build logs 'team/app#123' --follow --wait-timeout 20m
 JSON data contains `text`, `ref`, `complete`, `truncated`, `filtered`, `cursor`,
 and legacy `nextStart`. JSON output defaults to a 65536-byte text cap, keeping
 the end. Selectors run in order: JavaScript regex grep with context, tail lines,
-then byte cap. Regex matching is case-sensitive. `--context` requires `--grep`.
+then byte cap. Regex matching is case-sensitive unless `--ignore-case` is set.
+`--only-matching` returns each match on its own line. `--context` requires `--grep`.
+Jenkins console notes and ANSI sequences are removed; `--raw` keeps them.
 
 Pass the returned cursor unchanged to read only new data. A cursor belongs to
 one build and cannot be combined with legacy `--start`. It resumes after all

@@ -92,12 +92,15 @@ jenkins build info 'team/app#123' --include scm \
 jenkins build logs 'team/app#123' --tail 80 --max-bytes 12000 --json
 jenkins build logs 'team/app#123' --grep 'ERROR|Exception|FAILED' \
   --context 3 --max-bytes 16000 --json
+jenkins build logs 'team/app#123' --grep 'https://[^ ]+\.apk' --only-matching
 ```
 
 `data` contains `text`, `ref`, `complete`, `truncated`, `filtered`, `cursor`, and
 legacy `nextStart`. JSON log text defaults to a 65536-byte cap, keeping its end.
 Filters run in order: grep with context, tail, byte cap. `--grep` is a
-case-sensitive JavaScript regex, without surrounding `/` delimiters.
+case-sensitive JavaScript regex, without surrounding `/` delimiters; add
+`--ignore-case` (`-i`) when needed. `--only-matching` (`-o`) returns each match on
+its own line. Jenkins console notes and ANSI colors are removed; `--raw` keeps them.
 
 For another snapshot, pass the exact cursor returned by the previous response:
 

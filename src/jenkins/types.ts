@@ -259,6 +259,9 @@ export type LogOptions = WaitOptions & {
 	follow?: boolean;
 	tail?: number;
 	grep?: string;
+	ignoreCase?: boolean;
+	onlyMatching?: boolean;
+	raw?: boolean;
 	context?: number;
 	maxBytes?: number;
 	onChunk?: (text: string) => void;

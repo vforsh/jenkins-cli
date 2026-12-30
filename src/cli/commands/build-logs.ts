@@ -21,6 +21,9 @@ export function registerLogsCommand(build: Command, program: Command): void {
 			.option("--cursor <cursor>", "resume from a cursor returned by this build's previous JSON response")
 			.option("--tail <lines>", "return only the last N selected lines", (v) => integer(v, "--tail", 1))
 			.option("--grep <regex>", "select matching lines (JavaScript regular expression)")
+			.option("-i, --ignore-case", "match --grep case-insensitively")
+			.option("-o, --only-matching", "print only the text matched by --grep, one match per line")
+			.option("--raw", "keep Jenkins console notes and ANSI colors, which are removed by default")
 			.option("--context <lines>", "include surrounding lines for --grep", (v) => integer(v, "--context"))
 			.option("--max-bytes <bytes>", "cap returned text, keeping its end (JSON default: 65536)", (v) =>
 				integer(v, "--max-bytes", 1),
