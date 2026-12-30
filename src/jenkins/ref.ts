@@ -131,6 +131,35 @@ export function parseRef(input: string): JenkinsRef {
 	);
 }
 
+/** Whether a ref names one build or queue item by itself. Plain paths like team/123 may also be jobs. */
+export function isPinnedRef(input: string): boolean {
+	const trimmed = input.trim();
+	const path = isUrl(trimmed) ? new URL(trimmed).pathname : trimmed;
+	return (
+		/^queue:\d+$/iu.test(trimmed) ||
+		/#\d+$/u.test(trimmed) ||
+		/\/queue\/item\/\d+\/?$/u.test(path) ||
+		/(?:^|\/)job\/[^/]+\/\d+\/?$/u.test(path)
+	);
+}
+
+/** Combine a job path or URL with a separately given build number, as in `build info team/app 123`. */
+export function withBuildNumber(ref: string, buildNumber?: string): string {
+	if (buildNumber === undefined) return ref;
+	const trimmed = ref.trim();
+	if (isPinnedRef(trimmed) || !/^\d+$/u.test(buildNumber)) {
+		throw new CliError(`Expected <job> <number>, got: ${ref} ${buildNumber}`, {
+			exitCode: ExitCode.BadArgs,
+			code: "INVALID_REF",
+			hint: "Pass one ref such as 'team/app#123', or a job path followed by a build number.",
+		});
+	}
+	if (!isUrl(trimmed)) return `${trimmed}#${buildNumber}`;
+	const url = new URL(trimmed);
+	url.pathname = `${ensureTrailingSlash(url.pathname)}${buildNumber}/`;
+	return url.toString();
+}
+
 export function formatBuildRef(ref: BuildRef): string {
 	if (ref.url) {
 		return stripTrailingSlash(ref.url);

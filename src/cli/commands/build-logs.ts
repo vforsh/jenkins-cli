@@ -3,6 +3,7 @@ import { loadRuntime } from "../context.ts";
 import { emitData, printStdout, status } from "../io.ts";
 import { integer } from "../values.ts";
 import { waitFlags, waitOptions, type WaitFlags } from "../build-options.ts";
+import { withBuildNumber } from "../../jenkins/ref.ts";
 import type { LogOptions } from "../../jenkins/types.ts";
 
 type LogFlags = WaitFlags & Omit<LogOptions, "onChunk">;
@@ -14,6 +15,7 @@ export function registerLogsCommand(build: Command, program: Command): void {
 			.alias("log")
 			.description("Read bounded console logs, optionally resuming a cursor")
 			.argument("<ref>", "queue/build URL, queue:123, job/path#123 or job/path/123")
+			.argument("[number]", "build number, when <ref> is a job")
 			.option("--follow", "follow until finished, within the total wait budget")
 			.option("--start <offset>", "server byte offset (legacy alternative to --cursor)", (v) =>
 				integer(v, "--start"),
@@ -30,7 +32,7 @@ export function registerLogsCommand(build: Command, program: Command): void {
 			),
 		false,
 	);
-	command.action(async (ref: string, options: LogFlags) => {
+	command.action(async (ref: string, number: string | undefined, options: LogFlags) => {
 		const runtime = await loadRuntime(program);
 		const timing = waitOptions(options, runtime.ctx);
 		const streaming =
@@ -38,7 +40,7 @@ export function registerLogsCommand(build: Command, program: Command): void {
 			options.tail === undefined &&
 			options.grep === undefined &&
 			options.maxBytes === undefined;
-		const data = await runtime.client.getBuildLog(ref, {
+		const data = await runtime.client.getBuildLog(withBuildNumber(ref, number), {
 			...options,
 			...timing,
 			onChunk: streaming ? printStdout : undefined,

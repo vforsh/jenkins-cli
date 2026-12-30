@@ -169,7 +169,8 @@ Artifact filenames must be unique, or use the full relative path.
   6 not found, 7 API, 8 timeout, 9 unsuccessful/incomplete build.
 - Parse `error.code`, not English messages. Usage failures also obey `--json`.
 
-Accepted refs: `queue:456`, queue/build URLs, `team/app#123`, `team/app/123`.
+Accepted refs: `queue:456`, queue/build URLs, `team/app#123`, `team/app/123`,
+or a job and number as two arguments: `team/app 123`.
 Multibranch job paths retain Jenkins encoding (`feature%2Fname`); URLs usually
 contain `feature%252Fname`. Use returned refs/URLs instead of re-encoding them.
 
@@ -182,7 +183,7 @@ Structured help lists actual arguments, options and subcommands. Canonical
 commands: `build ls`, `build info`, `build trigger`, `build watch`, `build logs`,
 `wait`, `result`, `artifacts`, `jobs ls`, `jobs info`, `cfg`, `doctor`.
 Aliases: `b` for build, `job` for jobs, `get`/`show` for info, `log` for logs,
-`run` for trigger. `jenkins builds` is not a command.
+`run` for trigger.
 
 ## Setup
 

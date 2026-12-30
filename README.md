@@ -270,7 +270,8 @@ Without `--check`, inspecting a failed build still exits 0.
 | 8 | HTTP or wait timeout (`REQUEST_TIMEOUT` / `WAIT_TIMEOUT`) |
 | 9 | Unsuccessful, cancelled or incomplete checked build |
 
-Accepted refs: `queue:123`, queue/build URLs, `team/app#123`, `team/app/123`.
+Accepted refs: `queue:123`, queue/build URLs, `team/app#123`, `team/app/123`,
+or a job and number as two arguments: `team/app 123`.
 Multibranch job paths retain Jenkins encoding, e.g. `feature%2Fname`; URLs
 usually contain `feature%252Fname`. Prefer returned refs instead of re-encoding.
 
@@ -284,7 +285,7 @@ jenkins skill
 
 Structured help describes actual arguments, options and subcommands. Aliases:
 `b` for build, `job` for jobs, `get`/`show` for info, `log` for logs, `run` for
-trigger. `jenkins builds` is not a command.
+trigger.
 
 The bundled [agent skill](skill/jenkins/SKILL.md) contains complete push/watch,
 resume, deploy, failure diagnosis and artifact workflows. `jenkins skill`

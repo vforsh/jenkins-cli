@@ -1,5 +1,6 @@
 import { CommanderError } from "commander";
 import { buildProgram } from "./cli/program.ts";
+import { rewriteArgv } from "./cli/argv.ts";
 import { CliError, ExitCode } from "./cli/errors.ts";
 import { handleFatalError } from "./cli/io.ts";
 
@@ -25,7 +26,7 @@ export async function main(argv: string[]): Promise<void> {
 			program.outputHelp();
 			return;
 		}
-		await program.parseAsync(argv);
+		await program.parseAsync(rewriteArgv(program, argv));
 	} catch (error) {
 		if (error instanceof CommanderError) {
 			if (error.exitCode === 0) return;

@@ -40,7 +40,7 @@ export function waitOptions(options: WaitFlags, ctx: CliContext): WaitOptions {
 
 export function includeFlags(command: Command): Command {
 	return command
-		.option("--include <sections>", "extra data: scm,related,stages (comma-separated)", parseInclude)
+		.option("--include <sections>", "extra data: scm,related,stages (comma-separated)", collectIncludes)
 		.option(
 			"--downstream-job <job>",
 			"find builds of this job caused by this build (repeatable)",
@@ -68,12 +68,12 @@ export function infoOptions(options: {
 	};
 }
 
-function parseInclude(input: string): BuildInclude[] {
+function collectIncludes(input: string, previous: BuildInclude[] = []): BuildInclude[] {
 	const values = input.split(",");
 	if (values.some((value) => !["scm", "related", "stages"].includes(value))) {
 		throw new CliError("--include accepts scm,related,stages", ExitCode.BadArgs);
 	}
-	return [...new Set(values)] as BuildInclude[];
+	return [...new Set([...previous, ...(values as BuildInclude[])])];
 }
 
 export function checkResult(info: RefInfo, check?: boolean): void {

@@ -4,6 +4,7 @@ import type { Command } from "commander";
 import { loadRuntime } from "../context.ts";
 import { CliError, ExitCode } from "../errors.ts";
 import { emitData } from "../io.ts";
+import { withBuildNumber } from "../../jenkins/ref.ts";
 import type { JenkinsClient } from "../../jenkins/client.ts";
 import type { NormalizedBuildArtifact } from "../../jenkins/types.ts";
 
@@ -23,14 +24,15 @@ export function registerArtifactsCommand(program: Command): void {
 		.command("artifacts")
 		.description("List and download build artifacts")
 		.argument("<ref>", "job path/URL, build URL, queue URL, queue:123, or job/path#123")
+		.argument("[number]", "build number, when <ref> is a job")
 		.option("--download <artifact>", "download one artifact by relative path or unique filename")
 		.option("--download-all <dir>", "download every artifact into a directory")
 		.option("-o, --output <path>", "destination file for --download")
-		.action(async (ref: string, options: ArtifactCommandOptions) => {
+		.action(async (ref: string, number: string | undefined, options: ArtifactCommandOptions) => {
 			validateArtifactOptions(options);
 
 			const runtime = await loadRuntime(program);
-			const artifactRef = await resolveArtifactRef(runtime.client, ref);
+			const artifactRef = await resolveArtifactRef(runtime.client, withBuildNumber(ref, number));
 			const data = await runtime.client.listArtifacts(artifactRef);
 
 			if (!options.download && !options.downloadAll) {
