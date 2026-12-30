@@ -1,5 +1,6 @@
 import type { Command } from "commander";
 import { CliError, ExitCode } from "../errors.ts";
+import { helpTextFor } from "../help-text.ts";
 import { emitData, toCliContext } from "../io.ts";
 
 export function registerHelpCommand(program: Command): void {
@@ -37,6 +38,7 @@ export function registerHelpCommand(program: Command): void {
 						description: option.description,
 						default: option.defaultValue,
 					})),
+					...helpTextFor(target),
 					commands: target.commands.map((command) => ({
 						name: command.name(),
 						aliases: command.aliases(),

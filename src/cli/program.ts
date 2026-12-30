@@ -3,6 +3,7 @@ import { Command } from "commander";
 import { duration, integer } from "./values.ts";
 import { toCliContext } from "./io.ts";
 import { CliError } from "./errors.ts";
+import { addHelpTexts } from "./help-text.ts";
 import { registerArtifactsCommand } from "./commands/artifacts.ts";
 import { registerBuildCommand } from "./commands/build.ts";
 import { registerConfigCommand } from "./commands/config.ts";
@@ -61,6 +62,7 @@ export function buildProgram(): Command {
 	registerSkillCommand(program);
 
 	registerHelpCommand(program);
+	addHelpTexts(program);
 	return program;
 }
 

@@ -1,6 +1,8 @@
 ---
 name: jenkins
 description: Inspect, trigger and watch Jenkins builds by commit; read bounded logs with cursors, inspect SCM and related deploys, download artifacts, and manage Jenkins CLI config.
+metadata:
+  cli-version: ">=0.3.0"
 ---
 
 # Jenkins CLI

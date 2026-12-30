@@ -243,7 +243,7 @@ output. `--json` always emits one envelope, including usage failures:
 ```
 
 ```json
-{"ok": false, "error": {"code": "UNKNOWN_COMMAND", "message": "unknown command", "exitCode": 2, "hint": "Run jenkins help --json for command syntax."}}
+{"ok": false, "error": {"code": "UNKNOWN_COMMAND", "message": "unknown command", "exitCode": 2, "hint": "Commands of jenkins build: list, info, ... Run jenkins build --help."}}
 ```
 
 Use `error.code`, not message text. `WAIT_TIMEOUT` includes resumable context

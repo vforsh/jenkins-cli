@@ -1,6 +1,7 @@
 import { CommanderError } from "commander";
 import { buildProgram } from "./cli/program.ts";
 import { rewriteArgv } from "./cli/argv.ts";
+import { usageHint } from "./cli/help-text.ts";
 import { CliError, ExitCode } from "./cli/errors.ts";
 import { handleFatalError } from "./cli/io.ts";
 
@@ -12,8 +13,13 @@ export async function main(argv: string[]): Promise<void> {
 		json: argv.slice(2, argv.indexOf("--") < 0 ? undefined : argv.indexOf("--")).includes("--json"),
 	};
 	let diagnostic = "";
+	let failed = program;
 	const configure = (command: typeof program): void => {
-		command.exitOverride().configureOutput({
+		command.exitOverride((error) => {
+			failed = command;
+			throw error;
+		});
+		command.configureOutput({
 			writeErr: (text) => {
 				diagnostic += text;
 			},
@@ -31,14 +37,12 @@ export async function main(argv: string[]): Promise<void> {
 		if (error instanceof CommanderError) {
 			if (error.exitCode === 0) return;
 			const code = COMMANDER_ERROR_CODES[error.code] ?? "INVALID_ARGUMENT";
-			const hint = diagnostic.match(/\(Did you mean[^\n]+/u)?.[0];
+			const suggestion = /\(Did you mean[^\n]+/u.exec(diagnostic)?.[0];
 			handleFatalError(
-				new CliError(error.message.replace(/^error:\s*/iu, ""), {
+				new CliError(error.message.replace(/^error:\s*/iu, "").split("\n")[0]!, {
 					exitCode: ExitCode.BadArgs,
 					code,
-					hint: hint
-						? `${hint} Run jenkins help --json for command syntax.`
-						: "Run jenkins help --json for command syntax.",
+					hint: [suggestion, usageHint(failed)].filter(Boolean).join(" "),
 				}),
 				raw,
 			);
